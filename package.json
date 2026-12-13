@@ -1,0 +1,23 @@
+{
+  "name": "musika",
+  "version": "1.7.2",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "build:offline": "node tools/build.mjs",
+    "test": "node --check src/app.js && node tests/audio.cjs && node tests/scenes.cjs && node tests/controls.cjs && node tests/backgrounds.cjs && node tests/analysis.cjs && node tests/landscapes.cjs && node tests/journey.cjs && node tests/current.cjs && node tests/integration.cjs && node tests/regressions.cjs && node tests/fades.cjs && node tests/visibility.cjs",
+    "test:pages": "node tests/pages.mjs",
+    "test:export": "node tests/export.mjs",
+    "test:stability": "node tests/stability.mjs"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.100",
+    "mp4-muxer": "5.2.2",
+    "playwright-core": "1.56.1",
+    "vite": "7.3.8",
+    "webm-muxer": "5.1.4"
+  }
+}

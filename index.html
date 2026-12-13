@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Musika — Sound Meets Sight</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<canvas id="stage" aria-label="Music visualization"></canvas>
+<audio id="audio" src="drift.mp3" preload="metadata"></audio>
+<input type="file" id="files" accept="audio/*,.flac,.m4a,.ogg,.wav,.mp3,.aac" multiple hidden>
+<header>
+<strong><svg viewBox="0 0 36 32"><path stroke-width="3.6" d="M3 13v6m6-11v16M15 3v26m6-19v12m6-16v20m6-13v6"/></svg>Musika</strong>
+<button class="accent" id="upload" data-i="upload">Upload audio</button>
+<button id="openStudio" data-i="export" title="Export world (X)">Export</button>
+<span class="divider"></span>
+<button data-i="camera" title="Save screenshot (S)" id="shot"></button>
+<button data-i="record" title="Record video (R)" id="record"></button>
+<button data-i="eye" title="Hide controls (H)" id="hide"></button>
+<button data-i="full" title="Fullscreen (F)" id="full"></button>
+</header>
+<main>
+<nav id="modes" aria-label="Visualizations"></nav>
+<section id="player">
+<button id="track" title="Open queue"><canvas width="104" height="104" id="art"></canvas><span><b id="song">Midnight Drift</b><small id="artist">Musika Original</small></span></button>
+<div class="row transport">
+<button data-i="prev" id="prev" title="Previous or restart"></button>
+<button data-i="play" id="play" title="Play (Space)"></button>
+<button data-i="next" id="next" title="Next track"></button>
+</div>
+<div class="row timeline"><time id="elapsed">0:00</time><input type="range" min="0" max="96" value="0" step=".01" aria-label="Seek" id="seek"><time id="length">1:36</time></div>
+<div class="row volume"><button data-i="volume" id="mute" title="Mute (M)"></button><input type="range" id="volume" aria-label="Volume" min="0" max="1" step=".01" value=".72"></div>
+<button data-i="queue" title="Play queue (Q)" id="queue"></button>
+</section>
+</main>
+<aside id="panel" hidden>
+<div class="row"><h2 id="heading"></h2><button id="close" data-i="close" title="Close"></button></div>
+<div id="options">
+<label>Pixel world<select id="environment" title="Cycle backgrounds (B)"></select></label>
+<div id="atmos" aria-label="Atmosphere analysis">
+<div class="row"><span id="phase">Listening</span><span id="scanState">Live</span></div>
+<div id="sections" role="group" aria-label="Jump to a musical section"></div>
+<label>Transition sensitivity<input id="transition" type="range" min="0" max="2" step=".05" value="1"></label>
+</div>
+<div id="worldSettings">
+<label>Pixel size<input id="pixel" type="range" min=".6" max="2" step=".1"></label>
+<label>World motion<input id="worldMotion" type="range" min="0" max="2" step=".05"></label>
+<label>Weather<input id="weather" type="range" min="0" max="2" step=".05"></label>
+<label>Camera movement<input id="camera" type="range" min="0" max="2" step=".05"></label>
+</div>
+<label>Colour palette<select id="palette"></select></label>
+<div id="swatches" class="row"></div>
+<div id="sliders"></div>
+<label>Graphics<select id="quality"><option>Auto</option><option>Low</option><option>Medium</option><option>High</option></select></label>
+<label>Auto-switch overlays<input type="checkbox" id="auto"></label>
+<label>Performance monitor<input type="checkbox" id="monitor"></label>
+<label>Preset slot<select id="slot"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+<div class="pair"><button id="save">Save preset</button><button id="restore">Load preset</button></div>
+<div class="pair"><button id="wall">4K wallpaper</button><button id="reset">Reset effects</button></div>
+<details><summary>Keyboard shortcuts</summary>X · export world<br>W · world only &nbsp; B · cycle worlds<br>Space · play / pause<br>← → · seek 5 seconds<br>0 · restart &nbsp; 1–6 · scene<br>M · mute &nbsp; F · fullscreen<br>H · hide / show &nbsp; S · screenshot<br>Q · queue &nbsp; E · effects &nbsp; R · record</details>
+</div>
+<div id="list" hidden></div>
+</aside>
+<output id="notice" role="status"></output><div id="stats" hidden></div><div id="drop" hidden>Drop audio to play</div>
+<dialog id="studio" aria-labelledby="studioTitle">
+  <div class="row"><h2 id="studioTitle">Export world</h2><button id="dismissStudio" title="Close" data-i="close"></button></div>
+  <p id="exportSong"></p>
+  <fieldset id="exportInputs">
+    <label>Format<select id="containerType"><option value="webm">WebM</option><option value="mp4">MP4</option><option value="png">PNG frame</option></select></label>
+    <label>Aspect ratio<select id="aspect"><option value="wide">16:9 · Landscape</option><option value="tall">9:16 · Portrait</option><option value="square">1:1 · Square</option></select></label>
+    <label>Resolution<select id="qualityOut"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="2160">4K</option></select></label>
+    <label id="effectLabel" hidden><span id="effectName"></span><input type="checkbox" id="withEffect" checked></label>
+    <div id="movieInputs">
+      <label>Frame rate<select id="speedOut"><option value="30">30 fps</option><option value="60">60 fps</option></select></label>
+      <label>Include audio<input type="checkbox" id="withSound" checked></label>
+      <label>Export range<select id="portion"><option value="all">Full song</option><option value="clip">Selected range</option></select></label>
+    </div>
+    <div id="clipInputs" hidden>
+      <label><span id="inLabel">Start</span><input type="text" inputmode="decimal" id="inPoint" aria-label="Start time"></label>
+      <label id="outLabel">End<input type="text" inputmode="decimal" id="outPoint" aria-label="End time"></label>
+      <small>Enter seconds or m:ss.sss</small>
+    </div>
+  </fieldset>
+  <div id="exportSummary"></div>
+  <p id="exportMessage" role="status"></p>
+  <div id="exportProgress" hidden>
+    <progress id="exportBar" max="1" value="0"></progress>
+    <div class="row"><span id="pct"></span><span id="eta"></span></div>
+  </div>
+  <button class="accent" id="runExport" disabled>Export video</button>
+  <button id="cancelExport" hidden>Cancel export</button>
+  <a id="saveAgain" hidden>Download again</a>
+</dialog>
+<script type="module" src="./src/app.js"></script>
+</body></html>
